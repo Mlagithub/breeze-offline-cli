@@ -38,20 +38,20 @@ jobs:
           set -e
           curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \
             | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
-          cat > /tmp/jammy.sources <<'EOF'
+          cat > /tmp/jammy.list <<'EOF'
           deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://nvidia.github.io/libnvidia-container/stable/deb/$(ARCH) /
           deb http://archive.ubuntu.com/ubuntu jammy main universe
           deb http://archive.ubuntu.com/ubuntu jammy-updates main universe
           EOF
           sudo apt-get update \
-            -o Dir::Etc::SourceList=/tmp/jammy.sources \
+            -o Dir::Etc::SourceList=/tmp/jammy.list \
             -o Dir::Etc::SourceParts=/dev/null \
             -o Dir::State::Lists=/tmp/aptlists
 
       - name: 构建离线包（docker 镜像 sm80 + pylibs + shengchang + 权重 + deb）
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}   # 若权重仓库需登录则在此配置 secret；公开仓库可留空
-          DEB_APT_OPTS: "-o Dir::Etc::SourceList=/tmp/jammy.sources -o Dir::Etc::SourceParts=- -o Dir::State::Lists=/tmp/aptlists"
+          DEB_APT_OPTS: "-o Dir::Etc::SourceList=/tmp/jammy.list -o Dir::Etc::SourceParts=- -o Dir::State::Lists=/tmp/aptlists"
         run: |
           chmod +x offline/build_bundle.sh
           SW=""
