@@ -48,6 +48,14 @@ jobs:
             -o Dir::Etc::SourceList=/tmp/jammy.list \
             -o Dir::Etc::SourceParts=/dev/null \
             -o Dir::State::Lists=/tmp/aptlists
+      - name: 预克隆 breeze-tts 并降 MAX_JOBS（防 4 核 runner 编译 OOM）
+        run: |
+          mkdir -p offline/dist/_work
+          [ -d offline/dist/_work/breeze-tts/.git ] || \
+            git clone --depth 1 https://github.com/breezeblue-ai/breeze-tts offline/dist/_work/breeze-tts
+          sed -i 's/MAX_JOBS=8/MAX_JOBS=2/' offline/dist/_work/breeze-tts/docker/Dockerfile
+          grep -n "MAX_JOBS" offline/dist/_work/breeze-tts/docker/Dockerfile
+
       - name: 构建离线包（docker 镜像 sm80 + pylibs + shengchang + 权重 + deb）
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}   # 若权重仓库需登录则在此配置 secret；公开仓库可留空
