@@ -43,11 +43,11 @@ jobs:
           deb http://archive.ubuntu.com/ubuntu jammy main universe
           deb http://archive.ubuntu.com/ubuntu jammy-updates main universe
           EOF
+          sudo mkdir -p /tmp/aptlists/partial
           sudo apt-get update \
             -o Dir::Etc::SourceList=/tmp/jammy.list \
             -o Dir::Etc::SourceParts=/dev/null \
             -o Dir::State::Lists=/tmp/aptlists
-
       - name: 构建离线包（docker 镜像 sm80 + pylibs + shengchang + 权重 + deb）
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}   # 若权重仓库需登录则在此配置 secret；公开仓库可留空
